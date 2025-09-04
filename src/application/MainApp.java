@@ -32,6 +32,7 @@ public class MainApp  extends Application {
 
 	private static int round = 1;
 	private int count;
+	private int MAX_LEVEL = 4;
 
 	private ArrayList<Integer> player1;
 	private ArrayList<Integer> player2;
@@ -218,31 +219,42 @@ public class MainApp  extends Application {
 			}
 			return  player.contains(5)?getCornerIndex(true):5;
 		}
-		if(count < 4) {
+		if(count < 3) {
 			int n = strategie(player, computerPlayer);
 			if(n!=-1) {
 				return n;
-			}else {
+			} else {
 				n=strategie(computerPlayer, player);
+				if(level >= 3) {
+				   int m = getCornerIndex(true);
+				   return (n!=-1)?n:(computerPlayer.contains(m)?m:rand.nextInt(9)+1);
+				}
 				return n!=-1?n:rand.nextInt(9)+1;
 			}
-		}else {
+		} else {
 			int n = strategie(computerPlayer, player);
 			if(n!=-1) {
 				return n;
-			}else {
+			} else {
 				n=strategie(player, computerPlayer);
+				if(level >= 3) {
+					   int m = getCornerIndex(true);
+					   return (n!=-1)?n:(player.contains(m)?m:rand.nextInt(9)+1);
+				}
 				return n!=-1?n:rand.nextInt(9)+1;
 			}
 		}
 	}
 
-	private int strategie(ArrayList<Integer> player, ArrayList<Integer> computerPlayer) {
+	private int strategie(ArrayList<Integer> player, ArrayList<Integer> otherPlayer) {
 		int n = -1;
 		List<Integer> allPlay = new ArrayList<Integer>();
 		if(level>1) {
 			player.forEach(e->allPlay.add(e));
-			computerPlayer.forEach(e->allPlay.add(e));
+			otherPlayer.forEach(e->allPlay.add(e));
+		}
+		if(level==4) {
+			return strategie4(player, allPlay);
 		}
 		if(player.containsAll(Arrays.asList(9,1)) && !allPlay.contains(5)){
 			return 5;
@@ -319,6 +331,83 @@ public class MainApp  extends Application {
 		return n;
 	}
 
+	private int strategie4(ArrayList<Integer> player, List<Integer> allPlay) {
+		if(player.containsAll(Arrays.asList(9,1)) && !allPlay.contains(5)){
+			return 5;
+		}
+		if(player.containsAll(Arrays.asList(7,3)) && !allPlay.contains(5)) {
+			return 5;
+		}
+		if(player.containsAll(Arrays.asList(2,8)) && !allPlay.contains(5)) {
+			return 5;
+		}
+		if(player.containsAll(Arrays.asList(6,4)) && !allPlay.contains(5)) {
+			return 5;
+		}
+		if(player.containsAll(Arrays.asList(4,3)) && !allPlay.contains(8)){
+			return 8;
+		}
+		if(player.containsAll(Arrays.asList(2,7)) && !allPlay.contains(6)){
+			return 6;
+		}
+		if(player.containsAll(Arrays.asList(7,6)) && !allPlay.contains(2)){
+			return 2;
+		}
+		if(player.containsAll(Arrays.asList(3,8)) && !allPlay.contains(4)){
+			return 4;
+		}
+		if(player.containsAll(Arrays.asList(9,4)) && !allPlay.contains(2)) {
+			return 2;
+		}
+		if(player.containsAll(Arrays.asList(2,9)) && !allPlay.contains(4)) {
+			return 4;
+		}
+		if(player.containsAll(Arrays.asList(1,8)) && !allPlay.contains(6)) {
+			return 6;
+		}
+		if(player.containsAll(Arrays.asList(6,1)) && !allPlay.contains(8)) {
+			return 8;
+		}
+		if(player.containsAll(Arrays.asList(5,8)) && !allPlay.contains(2)) {
+			return 2;
+		}
+		if(player.containsAll(Arrays.asList(2,5)) && !allPlay.contains(8)) {
+			return 8;
+		}
+		if(player.containsAll(Arrays.asList(5,4)) && !allPlay.contains(6)) {
+			return 6;
+		}
+		if(player.containsAll(Arrays.asList(6,5)) && !allPlay.contains(4)) {
+			return 4;
+		}
+		if(player.containsAll(Arrays.asList(2,6)) && !allPlay.contains(7)){
+			return 7;
+		}
+		if(player.containsAll(Arrays.asList(9,5)) && !allPlay.contains(1)){
+			return 1;
+		}
+		if(player.containsAll(Arrays.asList(5,1)) && !allPlay.contains(9)){
+			return 9;
+		}	
+		if(player.containsAll(Arrays.asList(4,8)) && !allPlay.contains(3)){
+			return 3;
+		}
+		if(player.containsAll(Arrays.asList(2,4)) && !allPlay.contains(9)) {
+			return 9;
+		}
+		if(player.containsAll(Arrays.asList(5,3)) && !allPlay.contains(7)) {
+			return 7;
+		}
+		if(player.containsAll(Arrays.asList(7,5)) && !allPlay.contains(3)) {
+			return 3;
+		}
+		if(player.containsAll(Arrays.asList(6,8)) && !allPlay.contains(1)) {
+			return 1;
+		}
+		return -1;
+		
+	}
+
 	public void endGame(Color color) {
 		round=(round+1)%11;
 		String c1 = colorsNames.get(colors.indexOf(playersColors[0]));
@@ -343,7 +432,12 @@ public class MainApp  extends Application {
 
 	public void replay() {
 		initPlayer();
-		label.setText("Current round: "+ round);		
+		label.setText("Current round: "+ round);
+		if(playComputer) {
+			btPlayComputer.setText("Single Player");
+		} else {
+			btPlayComputer.setText("Double Player");
+		}
 		for(int i=0; i<9; i++){
 			Button button = bt.get(i);
 			button.setDisable(false);
@@ -405,14 +499,17 @@ public class MainApp  extends Application {
 		hbox3.getChildren().addAll(bt7, bt8, bt9);
 
 		//gridpane.setAlignment(Pos.TOP_CENTER);
-		label = new Label("Round: "+ round + ". You "
-				+ "play with Computer: "+ playComputer );
-		//label.setAlignment(Pos.CENTER);
 		btRePlay = new Button("Re-Play");
 		btRePlay.setPadding(new Insets(20));
+		//btRePlay.setBackground( new Background(new BackgroundFill(javafx.scene.paint.Color.GOLD, null, null)));
+		btRePlay.setStyle("-fx-border-color: #ff0000; -fx-border-width: 5px;");
+		btRePlay.setStyle("-fx-background-color: #f1c232");
+		btRePlay.setStyle("-fx-font-size: 2em; ");
+		btRePlay.setStyle("-fx-text-fill:#00b300");
+
 		btRePlay.setOnAction(e -> {
 			replay();
-			playComputer = false;
+			//playComputer = false;
 		});
 
 		//textField = new TextField("1");
@@ -422,18 +519,22 @@ public class MainApp  extends Application {
 		btLevel = new Button("Level "+ l);
 		btLevel.setPadding(new Insets(20));	
 		btLevel.setOnAction(e -> {
-			level = (++level)%3;
+			level = (++level)%MAX_LEVEL;
 			int ll =level+1;
 			btLevel.setText("Level "+ ll);
 		});
 		btPlayComputer = new Button("Single Player");
 		btPlayComputer.setPadding(new Insets(20));
 		btPlayComputer.setOnAction(e -> {
+			playComputer = !playComputer;
 			replay();
-			playComputer = true;
-			label.setText("Round: "+ round+ ". " 
+			label.setText("Round: " + round + ". " 
 					+ "Single Player: "+ playComputer);
 		});
+		label = new Label("Round: " + round + ". You "
+				+ "play with Computer: " + playComputer );
+		//label.setAlignment(Pos.CENTER);
+		
 		hbox4 = new HBox(10);
 		hbox4.setAlignment(Pos.BOTTOM_CENTER);
 		hbox4.getChildren().addAll(btRePlay, btLevel, btPlayComputer);
